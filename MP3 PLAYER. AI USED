@@ -1,0 +1,95 @@
+import os
+import sys
+
+os.environ.setdefault("PYGAME_HIDE_SUPPORT_PROMPT", "1")
+import pygame
+
+
+def play_music(folder, song_name):
+    file_path = os.path.join(folder, song_name)
+    if not os.path.exists(file_path):
+        print("File not found.", flush=True)
+        return
+
+    pygame.mixer.music.load(file_path)
+    pygame.mixer.music.play()
+
+    print(f"\nNow playing: {song_name}", flush=True)
+    print("Commands:\n'P' for pause,\n'R' to resume,\n'S' for stop.", flush=True)
+
+    while True:
+        try:
+            command = input("=> ").strip().upper()
+        except EOFError:
+            pygame.mixer.music.stop()
+            print("\nInput closed. Stopping playback.", flush=True)
+            return
+
+        if command == "P":
+            pygame.mixer.music.pause()
+            print("Paused", flush=True)
+        elif command == "R":
+            pygame.mixer.music.resume()
+            print("Resumed", flush=True)
+        elif command == "S":
+            pygame.mixer.music.stop()
+            print("Stopped", flush=True)
+            return
+        else:
+            print("ERROR 404", flush=True)
+
+
+def main():
+    print("Starting MP3 player...", flush=True)
+    try:
+        pygame.mixer.init()
+    except pygame.error as e:
+        print("Audio initialization failed!:", e, flush=True)
+        return
+
+    base_dir = os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() else os.getcwd()
+    folder = os.path.join(base_dir, "music")
+    if not os.path.isdir(folder):
+        folder = "music"
+
+    if not os.path.isdir(folder):
+        print(f"Folder '{folder}' not found.", flush=True)
+        return
+
+    mp3_files = sorted(f for f in os.listdir(folder) if f.lower().endswith(".mp3"))
+    if not mp3_files:
+        print("No mp3 files found.", flush=True)
+        return
+
+    while True:
+        print("\n<---- MP3 PLAYER ---->", flush=True)
+        print("My song list:", flush=True)
+        for index, song in enumerate(mp3_files, start=1):
+            print(f"{index}. {song}", flush=True)
+
+        try:
+            choice_input = input("\nEnter the song number to play (or 'Q' to quit): ").strip()
+        except EOFError:
+            print("\nSYSTEM STOPPED.", flush=True)
+            break
+
+        if choice_input.upper() == "Q":
+            print("SYSTEM STOPPED.", flush=True)
+            break
+        if not choice_input.isdigit():
+            print("Enter a valid song number.", flush=True)
+            continue
+
+        choice = int(choice_input) - 1
+        if 0 <= choice < len(mp3_files):
+            play_music(folder, mp3_files[choice])
+        else:
+            print("Invalid input.", flush=True)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except KeyboardInterrupt:
+        print("\nSYSTEM STOPPED.", flush=True)
+        sys.exit(0)
